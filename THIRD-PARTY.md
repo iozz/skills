@@ -14,4 +14,4 @@ Skills copied as-is (MIT licence, copyright of the authors), unless noted.
 | make-interfaces-feel-better | jakubkrehel/make-interfaces-feel-better | none |
 
 The `agents/openai.yaml` files were removed (unused by Claude Code).
-MIT licence: Copyright (c) 2026 Matt Pocock ; Copyright (c) 2026 Jakub Krehel.
+Full licence texts: `licenses/mattpocock-skills.LICENSE` and `licenses/make-interfaces-feel-better.LICENSE` (MIT, as required by their terms). The original work in this repo is MIT, see `LICENSE`.

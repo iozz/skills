@@ -30,6 +30,8 @@ Commit this in the repo's `.claude/settings.json`; it works locally and in Claud
 
 Drop the `laurent-perso` / `review-gate` entries for a repo that does not use the review gate.
 
+Pin a marketplace for reproducible installs by adding `"ref": "<tag or commit>"` to its `source`. Unpinned, it tracks `main`.
+
 Local test without GitHub: `claude --plugin-dir <path to this repo>`.
 
 ## Adding a skill
@@ -37,3 +39,7 @@ Local test without GitHub: `claude --plugin-dir <path to this repo>`.
 Put it in `skills/<name>/`, list it in `THIRD-PARTY.md` if it comes from elsewhere, update the description in `.claude-plugin/marketplace.json`, then run `claude plugin validate .`. Bump `version` in `.claude-plugin/plugin.json` so installed copies update.
 
 Sources and licences: see `THIRD-PARTY.md`.
+
+## License
+
+MIT, see `LICENSE`. Third-party skills keep their own licence: `THIRD-PARTY.md`.

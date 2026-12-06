@@ -2,5 +2,16 @@
   "name": "laurent",
   "version": "0.2.0",
   "description": "Personal skills shared across all of Laurent's repos (local and Cloud sessions).",
-  "author": { "name": "Laurent" }
+  "author": {
+    "name": "Laurent"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/iozz/skills",
+  "homepage": "https://github.com/iozz/skills",
+  "keywords": [
+    "skills",
+    "tdd",
+    "code-review",
+    "workflow"
+  ]
 }
