@@ -6,6 +6,9 @@ Claude Code plugin `laurent`: personal skills shared across repos. Invoke as `/l
 |---|---|
 | `grill-me`, `grilling` | Stress-test a plan or design with a relentless interview |
 | `tdd`, `codebase-design` | Test-first loop; deep-module vocabulary |
+| `test-first` | Edge-case matrix and red tests before the code; adversarial mode for guards and parsers |
+| `sync-main` | Merge origin/main into the branch before review, verify or push |
+| `land` | Finished branch → sync, evidence, review, one full verify, PR, CI |
 | `domain-modeling` | Glossary and ADRs for a project's domain language |
 | `diagnosing-bugs` | Diagnosis loop for hard bugs and regressions |
 | `writing-for-agents` | Writing skills, `AGENTS.md` and `CLAUDE.md` |

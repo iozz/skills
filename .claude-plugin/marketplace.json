@@ -6,7 +6,7 @@
     {
       "name": "laurent",
       "source": "./",
-      "description": "Shared skills: grill-me, grilling, tdd, codebase-design, domain-modeling, diagnosing-bugs, writing-for-agents, make-interfaces-feel-better."
+      "description": "Shared skills: grill-me, grilling, tdd, test-first, sync-main, land, codebase-design, domain-modeling, diagnosing-bugs, writing-for-agents, make-interfaces-feel-better."
     }
   ]
 }
