@@ -1,12 +1,12 @@
 {
   "name": "laurent-skills",
-  "description": "Skills perso de Laurent.",
+  "description": "Personal skills by Laurent.",
   "owner": { "name": "Laurent" },
   "plugins": [
     {
       "name": "laurent",
       "source": "./",
-      "description": "Skills partagés : grill-me, grilling, tdd, codebase-design, domain-modeling, diagnosing-bugs, writing-for-agents, make-interfaces-feel-better."
+      "description": "Shared skills: grill-me, grilling, tdd, codebase-design, domain-modeling, diagnosing-bugs, writing-for-agents, make-interfaces-feel-better."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "laurent",
-  "version": "0.1.0",
-  "description": "Skills perso de Laurent partagés entre tous ses dépôts (local et sessions Cloud).",
+  "version": "0.2.0",
+  "description": "Personal skills shared across all of Laurent's repos (local and Cloud sessions).",
   "author": { "name": "Laurent" }
 }
