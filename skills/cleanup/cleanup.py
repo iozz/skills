@@ -74,11 +74,11 @@ def du(*paths):
 def human(n):
     if isinstance(n, str):
         return n
-    for unit in ("o", "Ko", "Mo", "Go", "To"):
+    for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024:
-            return f"{n:.0f} {unit}" if unit in ("o", "Ko") else f"{n:.1f} {unit}"
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}"
         n /= 1024
-    return f"{n:.1f} Po"
+    return f"{n:.1f} PB"
 
 
 def age_days(*paths):
@@ -239,9 +239,9 @@ def branch_landed(state, name):
         b = state["branches"].get(name)
         verdict = None
         if b and name in state["merged"]:
-            verdict = "mergée dans " + state["default"]
+            verdict = "merged into " + state["default"]
         elif b and b["gone"] and pr_merged_at_tip(state["repo"], name, b["sha"]):
-            verdict = "squash-mergée (PR mergée au même commit, branche distante supprimée)"
+            verdict = "squash-merged (PR merged at the same commit, remote branch deleted)"
         _landed_cache[key] = verdict
     return _landed_cache[key]
 
@@ -286,7 +286,7 @@ class Paths(Category):
 # ---------- safe categories ----------
 
 class Pnpm(Category):
-    id, desc = "pnpm", "pnpm: paquets du store non référencés (pnpm store prune) + cache de métadonnées"
+    id, desc = "pnpm", "pnpm: unreferenced store packages (pnpm store prune) + metadata cache"
 
     def store(self):
         if not has("pnpm"):
@@ -305,24 +305,24 @@ class Pnpm(Category):
 
 
 class Npm(Paths):
-    id, desc = "npm", "npm: cache (_cacache) et cache npx"
+    id, desc = "npm", "npm: cache (_cacache) and npx cache"
     paths = (HOME / ".npm/_cacache", HOME / ".npm/_npx")
     command, tool = ["npm", "cache", "clean", "--force"], "npm"
 
 
 class Yarn(Paths):
-    id, desc = "yarn", "yarn: cache global berry et cache yarn v1"
+    id, desc = "yarn", "yarn: global berry cache and yarn v1 cache"
     paths = (HOME / ".yarn/berry/cache", CACHES / "Yarn")
     command, tool = ["yarn", "cache", "clean"], "yarn"
 
 
 class Bun(Paths):
-    id, desc = "bun", "bun: cache d'installation"
+    id, desc = "bun", "bun: install cache"
     paths = (HOME / ".bun/install/cache",)
 
 
 class Brew(Category):
-    id, desc = "brew", "Homebrew: anciennes versions et téléchargements (brew cleanup --prune=all)"
+    id, desc = "brew", "Homebrew: old versions and downloads (brew cleanup --prune=all)"
 
     def measure(self):
         if not has("brew"):
@@ -336,7 +336,7 @@ class Brew(Category):
 
 
 class Python(Paths):
-    id, desc = "python", "pip / uv: caches de téléchargement"
+    id, desc = "python", "pip / uv: download caches"
     paths = (CACHES / "pip", HOME / ".cache/pip", HOME / ".cache/uv")
 
     def clean(self):
@@ -348,7 +348,7 @@ class Python(Paths):
 
 
 class Gradle(Paths):
-    id, desc = "gradle", "Gradle: caches de dépendances et logs de daemon (re-téléchargés au build suivant)"
+    id, desc = "gradle", "Gradle: dependency caches and daemon logs (downloaded again at the next build)"
     paths = (HOME / ".gradle/caches", HOME / ".gradle/daemon")
     command, tool = ["gradle", "--stop"], "gradle"
 
@@ -356,25 +356,25 @@ class Gradle(Paths):
         if has("gradle"):
             sh(["gradle", "--stop"])
         if run(["pgrep", "-f", "GradleDaemon"])[0] == 0:
-            print("  daemon Gradle encore actif (autre version/IDE) — ignoré, relancer après l'avoir arrêté")
+            print("  Gradle daemon still running (other version/IDE): skipped, run again after stopping it")
             return
         for p in self.paths:
             rm(p)
 
 
 class Go(Paths):
-    id, desc = "go", "Go: module cache et build cache"
+    id, desc = "go", "Go: module cache and build cache"
     paths = (HOME / "go/pkg/mod", CACHES / "go-build")
 
 
 class Corepack(Paths):
-    id, desc = "corepack", "corepack: binaires pnpm/yarn téléchargés"
+    id, desc = "corepack", "corepack: downloaded pnpm/yarn binaries"
     paths = (HOME / ".cache/node/corepack",)
 
 
 class AppCaches(Category):
     id = "app-caches"
-    desc = "caches Chromium/Electron (Cache, Code Cache, GPUCache…) des apps fermées ; apps ouvertes ignorées"
+    desc = "Chromium/Electron caches (Cache, Code Cache, GPUCache…) of closed apps; open apps are skipped"
     # Claude's own data folder is the app's to manage (Settings › Storage): deleting parts of it can lose sessions
     APPS = {"Visual Studio Code": APP_SUPPORT / "Code",
             "Cursor": APP_SUPPORT / "Cursor", "Postman": APP_SUPPORT / "Postman",
@@ -401,7 +401,7 @@ class AppCaches(Category):
     def clean(self):
         skipped = [a for a, b in self.APPS.items() if b.is_dir() and app_running(a)]
         if skipped:
-            print(f"  apps ouvertes ignorées (à quitter puis relancer clean): {', '.join(skipped)}")
+            print(f"  open apps skipped (quit them, then run clean again): {', '.join(skipped)}")
         for p in self.targets():
             rm(p)
         obsolete = HOME / ".vscode/extensions/.obsolete"
@@ -415,7 +415,7 @@ class AppCaches(Category):
 
 
 class ClaudeVersions(Category):
-    id, desc = "claude-versions", "anciennes versions du CLI Claude Code (~/.local/share/claude/versions ; celles de l'app sont gérées par l'app)"
+    id, desc = "claude-versions", "old Claude Code CLI versions (~/.local/share/claude/versions; the app's own are managed by the app)"
     DIRS = (HOME / ".local/share/claude/versions",)
 
     def old(self):
@@ -438,7 +438,7 @@ class ClaudeVersions(Category):
 
 class ClaudeEphemeral(Category):
     id = "claude-ephemeral"
-    desc = f"~/.claude: shell-snapshots > 7 j, file-history > {STALE_DAYS} j, fichiers *.tmp.* > 1 j"
+    desc = f"~/.claude: shell-snapshots > 7 d, file-history > {STALE_DAYS} d, *.tmp.* files > 1 d"
 
     def targets(self):
         c = HOME / ".claude"
@@ -458,14 +458,14 @@ class ClaudeEphemeral(Category):
 
 
 class DockerSafe(Category):
-    id, desc = "docker", "Docker: build cache et images orphelines (dangling) — daemon lancé uniquement"
+    id, desc = "docker", "Docker: build cache and dangling images (only when the daemon is running)"
 
     def up(self):
         return has("docker") and run(["docker", "info"], timeout=15)[0] == 0
 
     def measure(self):
         if not self.up():
-            return "daemon arrêté"
+            return "daemon not running"
         _, out = run(["docker", "system", "df", "--format", "{{.Type}}: {{.Reclaimable}}"])
         return " | ".join(out.split("\n")).strip(" |")
 
@@ -487,7 +487,7 @@ class Review(Category):
 
 class Worktrees(Review):
     id = "worktrees"
-    desc = "worktrees git propres (rien de non commité) dont la branche est mergée, ou poussée et inactive"
+    desc = "clean git worktrees (nothing uncommitted) whose branch is merged, or pushed and idle"
 
     def candidates(self):
         repos = find_repos()
@@ -505,7 +505,7 @@ class Worktrees(Review):
             base = {"key": str(path), "path": str(path), "repo": str(repo), "branch": wt["branch_name"],
                     "app_managed": "/.claude/worktrees/" in str(path)}
             if not path.exists():
-                out.append({**base, "size": 0, "reason": "dossier absent → git worktree prune"})
+                out.append({**base, "size": 0, "reason": "folder missing → git worktree prune"})
                 continue
             _, gitdir = git(path, "rev-parse", "--absolute-git-dir")
             gd = Path(gitdir.strip())
@@ -517,12 +517,12 @@ class Worktrees(Review):
                 continue
             name = wt["branch_name"]
             landed = branch_landed(state, name) if name else (
-                "HEAD détachée déjà dans " + state["default"]
+                "detached HEAD already in " + state["default"]
                 if state["default"] and git(repo, "merge-base", "--is-ancestor", wt["HEAD"], state["default"])[0] == 0 else None)
             if not landed:
                 pushed = git(repo, "branch", "-r", "--contains", wt["HEAD"])[1].strip()
                 if pushed and idle > STALE_DAYS:
-                    landed = f"inactif {idle:.0f} j, commits déjà poussés (branche conservée)"
+                    landed = f"idle {idle:.0f} d, commits already pushed (branch kept)"
             if landed:
                 out.append({**base, "size": du(path), "idle_days": round(idle), "reason": landed})
         wt_root = repo / ".claude/worktrees"
@@ -531,7 +531,7 @@ class Worktrees(Review):
                 if d.is_dir() and d.resolve() not in registered:
                     out.append({"key": str(d), "path": str(d), "repo": str(repo), "branch": None, "app_managed": True,
                                 "size": du(d), "idle_days": round(age_days(d)),
-                                "reason": "ORPHELIN: dossier non enregistré comme worktree, contenu non vérifiable"})
+                                "reason": "ORPHAN: folder not registered as a worktree, contents cannot be verified"})
         return out
 
     def remove(self, item):
@@ -549,7 +549,7 @@ class Worktrees(Review):
 
 class Branches(Review):
     id = "branches"
-    desc = "branches locales mergées (ou squash-mergées via PR au même commit), hors branche courante/défaut/worktrees"
+    desc = "local branches that are merged (or squash-merged: PR at the same commit), except current/default/worktree branches"
 
     def candidates(self):
         with ThreadPoolExecutor(8) as pool:
@@ -577,7 +577,7 @@ ARTIFACT_DIRS = {"node_modules", ".next", ".nuxt", ".turbo", ".parcel-cache", ".
 
 class ProjectDeps(Review):
     id = "project-deps"
-    desc = f"node_modules et artefacts ignorés par git des checkouts inactifs depuis > {STALE_DAYS} j (réinstallables)"
+    desc = f"node_modules and git-ignored artifacts of checkouts idle for more than {STALE_DAYS} d (reinstallable)"
 
     def candidates(self):
         checkouts = []
@@ -609,13 +609,13 @@ class ProjectDeps(Review):
         for d in found:
             if git(path, "check-ignore", "-q", str(d.relative_to(path)))[0] == 0:  # only git-ignored dirs
                 out.append({"key": str(d), "path": str(d), "size": du(d), "idle_days": round(idle),
-                            "reason": f"checkout inactif {idle:.0f} j"})
+                            "reason": f"checkout idle for {idle:.0f} d"})
         return out
 
 
 class NvmVersions(Review):
     id = "nvm"
-    desc = "versions Node (nvm) ni par défaut, ni la plus récente de leur majeure, ni épinglées par un .nvmrc/.node-version"
+    desc = "Node versions (nvm) that are not the default, not the newest of their major, and not pinned by a .nvmrc/.node-version"
 
     def candidates(self):
         base = HOME / ".nvm/versions/node"
@@ -639,13 +639,13 @@ class NvmVersions(Review):
                 pins.add(f.read_text().strip().lstrip("v"))
         for pin in pins:
             keep |= {v for v in vers if v == pin}
-        return [{"key": v, "path": str(p), "size": du(p), "reason": "ni défaut, ni dernière de sa majeure, ni épinglée"}
+        return [{"key": v, "path": str(p), "size": du(p), "reason": "not the default, not the newest of its major, not pinned"}
                 for v, p in sorted(vers.items(), key=lambda kv: version_key(kv[0])) if v not in keep]
 
 
 class ClaudeTranscripts(Review):
     id = "claude-transcripts"
-    desc = "transcripts Claude Code (~/.claude/projects) dont le dossier de travail n'existe plus ; memory/ toujours conservé"
+    desc = "Claude Code transcripts (~/.claude/projects) whose working folder no longer exists; memory/ is always kept"
 
     @staticmethod
     def cwds_of(project):
@@ -682,8 +682,8 @@ class ClaudeTranscripts(Review):
                 app = "/.claude/worktrees/" in cwd
                 out.append({"key": proj.name, "path": str(proj), "size": du(*parts), "cwd": cwd,
                             "app_managed": app, "keeps_memory": (proj / "memory").exists(),
-                            "reason": ("SESSION APP: conversation d'une session Claude (reprise impossible après) — "
-                                       if app else "") + f"dossier de travail supprimé: {cwd}"})
+                            "reason": ("APP SESSION: conversation of a Claude session (cannot be resumed afterwards) — "
+                                       if app else "") + f"working folder deleted: {cwd}"})
         return out
 
     def remove(self, item):
@@ -697,7 +697,7 @@ class ClaudeTranscripts(Review):
 
 class BrowserBinaries(Review):
     id = "browser-binaries"
-    desc = "navigateurs de test (puppeteer, playwright) en ancienne version ; garde la plus récente de chaque produit"
+    desc = "old versions of test browsers (puppeteer, playwright); keeps the newest of each product"
 
     def candidates(self):
         groups = {}
@@ -713,23 +713,23 @@ class BrowserBinaries(Review):
         for group, dirs in groups.items():
             # dotted versions (mac_arm-142.0.7444.175) are newer than legacy revision numbers (mac-1069273)
             for p in sorted(dirs, key=lambda d: (len(version_key(d.name)) >= 3, version_key(d.name)))[:-1]:
-                out.append({"key": str(p), "path": str(p), "size": du(p), "reason": f"{group}: version plus récente présente"})
+                out.append({"key": str(p), "path": str(p), "size": du(p), "reason": f"{group}: a newer version is present"})
         return out
 
 
 class MlModels(Review):
     id = "ml-models"
-    desc = "modèles Hugging Face en cache (re-téléchargeables, souvent volumineux)"
+    desc = "cached Hugging Face models (can be downloaded again, often large)"
 
     def candidates(self):
         hub = HOME / ".cache/huggingface/hub"
-        return [{"key": p.name, "path": str(p), "size": du(p), "idle_days": round(age_days(p)), "reason": "modèle en cache"}
+        return [{"key": p.name, "path": str(p), "size": du(p), "idle_days": round(age_days(p)), "reason": "cached model"}
                 for p in (hub.iterdir() if hub.is_dir() else []) if p.name.startswith(("models--", "datasets--"))]
 
 
 class UserCaches(Review):
     id = "user-caches"
-    desc = "gros dossiers de ~/Library/Caches (> 100 Mo) non couverts ailleurs — quitter l'app concernée avant"
+    desc = "large folders in ~/Library/Caches (> 100 MB) not covered elsewhere; quit the app concerned first"
     HANDLED = {"pnpm", "Yarn", "pip", "go-build", "Homebrew", "ms-playwright"}
 
     def candidates(self):
@@ -739,7 +739,7 @@ class UserCaches(Review):
                 continue
             size = du(p)
             if size > 100 * 1024 ** 2:
-                out.append({"key": p.name, "path": str(p), "size": size, "reason": "cache applicatif"})
+                out.append({"key": p.name, "path": str(p), "size": size, "reason": "application cache"})
         return out
 
     def remove(self, item):
@@ -748,13 +748,13 @@ class UserCaches(Review):
 
 class DockerUnused(Review):
     id = "docker-unused"
-    desc = "Docker: conteneurs arrêtés, images et volumes non utilisés (docker system prune -a --volumes)"
+    desc = "Docker: stopped containers, unused images and volumes (docker system prune -a --volumes)"
 
     def candidates(self):
         if not DockerSafe().up():
             return []
         return [{"key": "all", "path": "docker", "size": DockerSafe().measure(),
-                 "reason": "supprime aussi les volumes non attachés (données de bases locales…)"}]
+                 "reason": "also deletes unattached volumes (local database data…)"}]
 
     def remove(self, item):
         sh(["docker", "system", "prune", "-a", "-f", "--volumes"])
@@ -762,12 +762,12 @@ class DockerUnused(Review):
 
 class Trash(Review):
     id = "trash"
-    desc = "vider la Corbeille (définitif)"
+    desc = "empty the Trash (permanent)"
 
     def candidates(self):
         t = HOME / ".Trash"
         size = du(t)
-        return [{"key": "trash", "path": str(t), "size": size, "reason": "suppression définitive"}] if size > 1024 ** 2 else []
+        return [{"key": "trash", "path": str(t), "size": size, "reason": "permanent deletion"}] if size > 1024 ** 2 else []
 
     def remove(self, item):
         rm_contents(item["path"])
@@ -800,12 +800,12 @@ def cmd_scan(as_json):
     if as_json:
         print(json.dumps({"free": free_space(), "categories": rows}, indent=1, default=str))
         return
-    print(f"Espace libre: {human(free_space())}   (STALE_DAYS={STALE_DAYS}, DEV_ROOTS={':'.join(map(str, DEV_ROOTS))})\n")
+    print(f"Free space: {human(free_space())}   (STALE_DAYS={STALE_DAYS}, DEV_ROOTS={':'.join(map(str, DEV_ROOTS))})\n")
     for tier in ("safe", "review"):
         print(f"== {tier} ==")
         for r in rows:
             if r["tier"] == tier and (r["size"] or r["count"]):
-                count = f"{r['count']:>4} élt" if r["count"] is not None else " " * 8
+                count = f"{r['count']:>4} items" if r["count"] is not None else " " * 8
                 print(f"  {r['id']:<20} {human(r['size']):>12} {count}  {r['desc']}")
         print()
 
@@ -818,11 +818,11 @@ def cmd_list(cat, as_json):
         print(json.dumps(items, indent=1, default=str))
         return
     total = sum(i["size"] for i in items if isinstance(i["size"], int))
-    print(f"{cat.id}: {len(items)} candidat(s), {human(total)}")
+    print(f"{cat.id}: {len(items)} candidate(s), {human(total)}")
     for i in sorted(items, key=lambda i: -i["size"] if isinstance(i["size"], int) else 0):
         extra = " [app Claude]" if i.get("app_managed") else ""
         if "idle_days" in i:
-            extra += f" (inactif {i['idle_days']} j)"
+            extra += f" (idle {i['idle_days']} d)"
         print(f"  {human(i['size']):>10}  {i['key']}{extra}\n              ↳ {i['reason']}")
 
 
@@ -837,15 +837,15 @@ def cmd_clean(cat, keys, all_items):
         cands = {c["key"]: c for c in cat.candidates()}
         wanted = list(cands) if all_items else keys
         if not wanted:
-            sys.exit("clean d'une catégorie review: donner des KEY (voir `list`) ou --all")
+            sys.exit("clean of a review category needs KEYs (see `list`) or --all")
         for k in wanted:
             if k not in cands:
-                print(f"  refusé (n'est pas/plus candidat): {k}")
+                print(f"  refused (not a candidate, or no longer): {k}")
                 continue
             print(f"→ {k}")
             cat.remove(cands[k])
     if not DRY:
-        print(f"Libéré: {human(max(free_space() - before, 0))} — espace libre: {human(free_space())}")
+        print(f"Freed: {human(max(free_space() - before, 0))}; free space: {human(free_space())}")
 
 
 def main():
