@@ -55,17 +55,28 @@ roots_line=""
 [ -n "$ROOTS" ] && roots_line="    <key>CLEANUP_DEV_ROOTS</key><string>$ROOTS</string>
 "
 
-# Fill the template. Values go through awk's ENVIRON so that '/', '&' and the like need no escaping.
 # launchd starts with a bare PATH. Give it the folders of the tools the script calls (git, gh, docker,
-# pnpm...) as found now, not the whole interactive PATH (it holds session-only entries).
+# pnpm and the node it needs...) as found now, not the whole interactive PATH (it holds session-only
+# entries).
 agent_path=""
-for tool in python3 git gh docker pnpm; do
+add_dir() {
+  case ":$agent_path:" in *":$1:"*) ;; *) agent_path="${agent_path:+$agent_path:}$1" ;; esac
+}
+for tool in python3 git gh docker pnpm node; do
   p="$(command -v "$tool" 2>/dev/null || true)"
   [ -n "$p" ] || continue
   dir="$(dirname "$p")"
-  case ":$agent_path:" in *":$dir:"*) ;; *) agent_path="${agent_path:+$agent_path:}$dir" ;; esac
+  # fnm puts node in a per-shell folder that disappears; its "default" alias is stable.
+  case "$dir" in
+    */fnm_multishells/*)
+      [ -d "$HOME/.local/share/fnm/aliases/default/bin" ] && dir="$HOME/.local/share/fnm/aliases/default/bin" || continue ;;
+  esac
+  add_dir "$dir"
 done
-PATH_VALUE="$agent_path:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+for dir in /usr/local/bin /usr/bin /bin /usr/sbin /sbin; do add_dir "$dir"; done
+PATH_VALUE="$agent_path"
+
+# Fill the template. Values go through awk's ENVIRON so that '/', '&' and the like need no escaping.
 
 RENDERED="$(mktemp)"
 trap 'rm -f "$RENDERED"' EXIT
