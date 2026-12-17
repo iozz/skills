@@ -13,6 +13,23 @@ Claude Code plugin `laurent`: personal skills shared across repos. Invoke as `/l
 | `diagnosing-bugs` | Diagnosis loop for hard bugs and regressions |
 | `writing-for-agents` | Writing skills, `AGENTS.md` and `CLAUDE.md` |
 | `make-interfaces-feel-better` | UI polish details |
+| `cleanup` | Free disk space on a Mac: dev and AI caches, stale worktrees and branches, idle `node_modules`, old Node versions. Asks before deleting |
+
+## Two parts, installed separately
+
+| Part | What | Where it runs | Install |
+|---|---|---|---|
+| Plugin `laurent` (`skills/`) | The skills above, `cleanup` included | Claude Code, per repo or per user | [Enable in a repo](#enable-in-a-repo) |
+| Daily job (`scheduled/worktree-cleanup/`) | Removes merged, idle worktrees by itself at 13:00 | A macOS LaunchAgent, per machine | [`scheduled/worktree-cleanup/README.md`](scheduled/worktree-cleanup/README.md) |
+
+They do not depend on each other. The skill is on demand and asks before each deletion; the job is unattended and only removes worktrees that are provably merged and idle.
+
+### Code folder differs between machines
+
+Both look for repositories in `CLEANUP_DEV_ROOTS` (colon-separated) or, when unset, in `~/Developer` and `~/Documents/dev`, whichever exist. A machine that uses either needs no configuration. For another folder:
+
+- skill: export `CLEANUP_DEV_ROOTS` in the shell that starts Claude Code, or in `env` of `~/.claude/settings.json`;
+- daily job: `install.sh --roots <folder>[:<folder>]`.
 
 ## Enable in a repo
 
