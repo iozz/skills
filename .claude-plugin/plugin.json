@@ -1,6 +1,6 @@
 {
   "name": "laurent",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Personal skills shared across all of Laurent's repos (local and Cloud sessions).",
   "author": {
     "name": "Laurent"
@@ -10,7 +10,7 @@
   "homepage": "https://github.com/iozz/skills",
   "keywords": [
     "skills",
-    "tdd",
+    "testing",
     "code-review",
     "workflow"
   ]

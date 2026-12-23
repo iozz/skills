@@ -1,11 +1,19 @@
 ---
 name: test-first
-description: Edge-case matrix and failing tests before the fix or feature. Use when implementing a ticket or fixing a bug that has branches, parses input, checks permissions, handles money or time, or must stay deterministic; and always for guards, hooks, validators and other security-sensitive code (adversarial mode).
+description: Test-driven development, edge-case matrix and failing tests before the fix or feature. Use when the user asks for TDD, red-green-refactor or test-first work; when implementing a ticket or fixing a bug that has branches, parses input, checks permissions, handles money or time, or must stay deterministic; and always for guards, hooks, validators and other security-sensitive code (adversarial mode).
 ---
 
 # Test first
 
-Review rounds that each find one more bug are the cost of discovering edge cases late. This skill moves the discovery before the code: the cases are listed, agreed and red before the implementation exists. For what makes a single test good (public seams, no tautologies, mocking), see [../tdd/tests.md](../tdd/tests.md) and [../tdd/mocking.md](../tdd/mocking.md).
+Review rounds that each find one more bug are the cost of discovering edge cases late. This skill moves the discovery before the code: the cases are listed and red before the implementation exists.
+
+A test worth keeping:
+
+- goes through a public interface (a **seam**) and checks the result through it too, so a refactor leaves it green;
+- takes its expected value from a source other than the code: a literal, a worked example, the spec;
+- mocks only what you do not control (external APIs, time, randomness), never your own modules.
+
+When the interface itself is in question, `laurent:codebase-design` has the vocabulary.
 
 ## 1. Matrix
 
@@ -25,7 +33,7 @@ Write the **edge-case matrix** for the behaviour under change: one row per case,
 
 For a bug fix, the first row is the reported bug, reproduced. Then `git grep` the faulty pattern: sibling sites with the same bug get rows too.
 
-The matrix goes into the plan you present before coding, with the seam (public interface) each row is tested at, so the user agrees cases and seams in the same read. In a delegated run with no one to ask (fanout worker, unattended ticket), decide them yourself and put the matrix in the report.
+The matrix goes into the plan you present before coding, with the seam each row is tested at. It informs the user and does not wait for an answer, unless a row's expected outcome is a product question. In a delegated run, put it in the report.
 
 ## 2. Adversarial mode
 
